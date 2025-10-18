@@ -1,0 +1,135 @@
+import { useState } from 'react';
+import { Card } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { mockMealPlans, MealPlan } from '@/utils/mockData';
+import { Sparkles, DollarSign, Leaf, TrendingDown, Check } from 'lucide-react';
+import { useUser } from '@/context/UserContext';
+
+export function MealPlanGenerator() {
+  const [isGenerating, setIsGenerating] = useState(false);
+  const [mealPlans, setMealPlans] = useState<MealPlan[]>([]);
+  const { setActiveMealPlan, activeMealPlan } = useUser();
+
+  const handleGenerate = () => {
+    setIsGenerating(true);
+    setTimeout(() => {
+      setMealPlans(mockMealPlans);
+      setIsGenerating(false);
+    }, 1500);
+  };
+
+  const handleSelectPlan = (plan: MealPlan) => {
+    setActiveMealPlan(plan);
+  };
+
+  return (
+    <div className="space-y-6">
+      <div className="text-center space-y-4">
+        <h2 className="text-3xl font-serif font-semibold">AI Meal Plan Generator</h2>
+        <p className="text-muted-foreground max-w-2xl mx-auto">
+          Generate personalized meal plans optimized for nutrition, cost, and sustainability
+        </p>
+        <Button
+          onClick={handleGenerate}
+          disabled={isGenerating}
+          size="lg"
+          className="gap-2"
+          data-testid="button-generate-plans"
+        >
+          <Sparkles className="w-5 h-5" />
+          {isGenerating ? 'Generating Plans...' : 'Generate Meal Plans'}
+        </Button>
+      </div>
+
+      {mealPlans.length > 0 && (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {mealPlans.map((plan) => {
+            const isActive = activeMealPlan?.id === plan.id;
+            
+            return (
+              <Card
+                key={plan.id}
+                className={`p-6 space-y-4 transition-all hover-elevate ${
+                  isActive ? 'ring-2 ring-primary' : ''
+                }`}
+                data-testid={`card-meal-plan-${plan.id}`}
+              >
+                <div className="flex justify-between items-start">
+                  <div>
+                    <h3 className="font-serif font-semibold text-lg">{plan.name}</h3>
+                    <p className="text-sm text-muted-foreground">
+                      {plan.recipes.length} recipes
+                    </p>
+                  </div>
+                  {isActive && (
+                    <Badge variant="default" className="gap-1">
+                      <Check className="w-3 h-3" />
+                      Active
+                    </Badge>
+                  )}
+                </div>
+
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between text-sm">
+                    <span className="text-muted-foreground">Total Calories</span>
+                    <span className="font-mono font-medium">{plan.totalCalories}</span>
+                  </div>
+                  <div className="flex items-center justify-between text-sm">
+                    <span className="text-muted-foreground">Macros</span>
+                    <span className="font-mono text-xs">
+                      P:{plan.totalProtein}g C:{plan.totalCarbs}g F:{plan.totalFat}g
+                    </span>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-3 pt-3 border-t">
+                  <div className="space-y-1">
+                    <div className="flex items-center gap-1 text-chart-2">
+                      <DollarSign className="w-4 h-4" />
+                      <span className="text-xs font-medium">Cost</span>
+                    </div>
+                    <p className="text-lg font-semibold">${plan.totalCost.toFixed(2)}</p>
+                  </div>
+                  
+                  <div className="space-y-1">
+                    <div className="flex items-center gap-1 text-chart-3">
+                      <Leaf className="w-4 h-4" />
+                      <span className="text-xs font-medium">CO₂</span>
+                    </div>
+                    <p className="text-lg font-semibold">{plan.avgCo2Impact.toFixed(1)}kg</p>
+                  </div>
+                  
+                  <div className="space-y-1">
+                    <div className="flex items-center gap-1 text-chart-4">
+                      <TrendingDown className="w-4 h-4" />
+                      <span className="text-xs font-medium">Waste</span>
+                    </div>
+                    <p className="text-lg font-semibold">{plan.wasteReduction}%</p>
+                  </div>
+                  
+                  <div className="space-y-1">
+                    <div className="flex items-center gap-1 text-primary">
+                      <Sparkles className="w-4 h-4" />
+                      <span className="text-xs font-medium">Score</span>
+                    </div>
+                    <p className="text-lg font-semibold">{plan.sustainabilityScore}/100</p>
+                  </div>
+                </div>
+
+                <Button
+                  className="w-full"
+                  variant={isActive ? 'outline' : 'default'}
+                  onClick={() => handleSelectPlan(plan)}
+                  data-testid={`button-select-plan-${plan.id}`}
+                >
+                  {isActive ? 'Selected' : 'Select Plan'}
+                </Button>
+              </Card>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}
