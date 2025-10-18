@@ -2,17 +2,21 @@ import { useState } from 'react';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { Textarea } from '@/components/ui/textarea';
+import { Label } from '@/components/ui/label';
 import { mockMealPlans, MealPlan } from '@/utils/mockData';
-import { Sparkles, DollarSign, Leaf, TrendingDown, Check } from 'lucide-react';
+import { Sparkles, DollarSign, Leaf, TrendingDown, Check, Lightbulb } from 'lucide-react';
 import { useUser } from '@/context/UserContext';
 
 export function MealPlanGenerator() {
   const [isGenerating, setIsGenerating] = useState(false);
   const [mealPlans, setMealPlans] = useState<MealPlan[]>([]);
+  const [prompt, setPrompt] = useState('');
   const { setActiveMealPlan, activeMealPlan } = useUser();
 
   const handleGenerate = () => {
     setIsGenerating(true);
+    // todo: remove mock functionality - simulate AI processing with natural language prompt
     setTimeout(() => {
       setMealPlans(mockMealPlans);
       setIsGenerating(false);
@@ -25,21 +29,51 @@ export function MealPlanGenerator() {
 
   return (
     <div className="space-y-6">
-      <div className="text-center space-y-4">
-        <h2 className="text-3xl font-serif font-semibold">AI Meal Plan Generator</h2>
-        <p className="text-muted-foreground max-w-2xl mx-auto">
-          Generate personalized meal plans optimized for nutrition, cost, and sustainability
-        </p>
-        <Button
-          onClick={handleGenerate}
-          disabled={isGenerating}
-          size="lg"
-          className="gap-2"
-          data-testid="button-generate-plans"
-        >
-          <Sparkles className="w-5 h-5" />
-          {isGenerating ? 'Generating Plans...' : 'Generate Meal Plans'}
-        </Button>
+      <div className="space-y-4">
+        <div className="text-center">
+          <h2 className="text-3xl font-serif font-semibold">AI Meal Plan Generator</h2>
+          <p className="text-muted-foreground max-w-2xl mx-auto mt-2">
+            Generate personalized meal plans optimized for nutrition, cost, and sustainability
+          </p>
+        </div>
+
+        <Card className="max-w-3xl mx-auto p-6">
+          <div className="space-y-4">
+            <div className="flex items-start gap-3">
+              <div className="p-2 bg-primary/10 rounded-lg">
+                <Lightbulb className="w-5 h-5 text-primary" />
+              </div>
+              <div className="flex-1">
+                <Label htmlFor="prompt" className="text-base font-semibold">
+                  Describe Your Ideal Meal Plan
+                </Label>
+                <p className="text-sm text-muted-foreground mt-1">
+                  Use natural language to tell us what you're looking for. For example: "I need a week of high-protein vegetarian meals under $40" or "Give me quick dinners using ingredients from my pantry"
+                </p>
+              </div>
+            </div>
+            
+            <Textarea
+              id="prompt"
+              placeholder="Example: I want healthy breakfast and lunch ideas for the week that are quick to prepare, use seasonal vegetables, and fit my gluten-free diet. Budget is around $50 for the week."
+              value={prompt}
+              onChange={(e) => setPrompt(e.target.value)}
+              className="min-h-[120px] resize-none"
+              data-testid="textarea-prompt"
+            />
+            
+            <Button
+              onClick={handleGenerate}
+              disabled={isGenerating}
+              size="lg"
+              className="w-full gap-2"
+              data-testid="button-generate-plans"
+            >
+              <Sparkles className="w-5 h-5" />
+              {isGenerating ? 'Generating Plans...' : 'Generate Meal Plans'}
+            </Button>
+          </div>
+        </Card>
       </div>
 
       {mealPlans.length > 0 && (
