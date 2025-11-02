@@ -3,20 +3,41 @@ import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Textarea } from '@/components/ui/textarea';
+import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { mockMealPlans, MealPlan } from '@/utils/mockData';
-import { Sparkles, DollarSign, Leaf, TrendingDown, Check, Lightbulb } from 'lucide-react';
+import {
+  Sparkles,
+  DollarSign,
+  Leaf,
+  TrendingDown,
+  Check,
+  Lightbulb,
+  HeartPulse,
+  Stethoscope,
+} from 'lucide-react';
 import { useUser } from '@/context/UserContext';
 
 export function MealPlanGenerator() {
   const [isGenerating, setIsGenerating] = useState(false);
   const [mealPlans, setMealPlans] = useState<MealPlan[]>([]);
   const [prompt, setPrompt] = useState('');
+  const [healthConstraints, setHealthConstraints] = useState('');
+  const [medicalConditions, setMedicalConditions] = useState('');
   const { setActiveMealPlan, activeMealPlan } = useUser();
 
   const handleGenerate = () => {
     setIsGenerating(true);
-    // todo: remove mock functionality - simulate AI processing with natural language prompt
+
+    // Combine everything into a single AI prompt (later you’ll send this to API)
+    const fullPrompt = `
+Health Constraints: ${healthConstraints || 'None'}
+Medical Conditions: ${medicalConditions || 'None'}
+Meal Plan Request: ${prompt}
+`;
+    console.log('🧠 Final AI Prompt:', fullPrompt);
+
+    // Simulated AI response (mock)
     setTimeout(() => {
       setMealPlans(mockMealPlans);
       setIsGenerating(false);
@@ -37,8 +58,39 @@ export function MealPlanGenerator() {
           </p>
         </div>
 
-        <Card className="max-w-3xl mx-auto p-6">
-          <div className="space-y-4">
+        <Card className="max-w-3xl mx-auto p-6 space-y-5">
+          {/* 🩺 Health Constraints */}
+          <div className="space-y-2">
+            <Label htmlFor="health" className="text-base font-semibold flex items-center gap-2">
+              <HeartPulse className="w-5 h-5 text-primary" />
+              Health Constraints
+            </Label>
+            <Input
+              id="health"
+              placeholder="e.g., Vegan, low sugar, lactose-free"
+              value={healthConstraints}
+              onChange={(e) => setHealthConstraints(e.target.value)}
+              className="w-full"
+            />
+          </div>
+
+          {/* ⚕️ Medical Conditions */}
+          <div className="space-y-2">
+            <Label htmlFor="medical" className="text-base font-semibold flex items-center gap-2">
+              <Stethoscope className="w-5 h-5 text-primary" />
+              Medical Conditions
+            </Label>
+            <Input
+              id="medical"
+              placeholder="e.g., Diabetes, high blood pressure, thyroid issues"
+              value={medicalConditions}
+              onChange={(e) => setMedicalConditions(e.target.value)}
+              className="w-full"
+            />
+          </div>
+
+          {/* 💡 AI Prompt */}
+          <div className="space-y-3">
             <div className="flex items-start gap-3">
               <div className="p-2 bg-primary/10 rounded-lg">
                 <Lightbulb className="w-5 h-5 text-primary" />
@@ -48,39 +100,43 @@ export function MealPlanGenerator() {
                   Describe Your Ideal Meal Plan
                 </Label>
                 <p className="text-sm text-muted-foreground mt-1">
-                  Use natural language to tell us what you're looking for. For example: "I need a week of high-protein vegetarian meals under $40" or "Give me quick dinners using ingredients from my pantry"
+                  Use natural language to tell us what you're looking for. For example:
+                  "I need a week of high-protein vegetarian meals under $40" or
+                  "Give me quick dinners using ingredients from my pantry."
                 </p>
               </div>
             </div>
-            
+
             <Textarea
               id="prompt"
-              placeholder="Example: I want healthy breakfast and lunch ideas for the week that are quick to prepare, use seasonal vegetables, and fit my gluten-free diet. Budget is around $50 for the week."
+              placeholder="Example: I want healthy breakfast and lunch ideas that are quick to prepare, use seasonal vegetables, and fit my gluten-free diet. Budget: around $50 for the week."
               value={prompt}
               onChange={(e) => setPrompt(e.target.value)}
               className="min-h-[120px] resize-none"
               data-testid="textarea-prompt"
             />
-            
-            <Button
-              onClick={handleGenerate}
-              disabled={isGenerating}
-              size="lg"
-              className="w-full gap-2"
-              data-testid="button-generate-plans"
-            >
-              <Sparkles className="w-5 h-5" />
-              {isGenerating ? 'Generating Plans...' : 'Generate Meal Plans'}
-            </Button>
           </div>
+
+          {/* 🚀 Generate Button */}
+          <Button
+            onClick={handleGenerate}
+            disabled={isGenerating}
+            size="lg"
+            className="w-full gap-2"
+            data-testid="button-generate-plans"
+          >
+            <Sparkles className="w-5 h-5" />
+            {isGenerating ? 'Generating Plans...' : 'Generate Meal Plans'}
+          </Button>
         </Card>
       </div>
 
+      {/* 🍽 Meal Plans Display */}
       {mealPlans.length > 0 && (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {mealPlans.map((plan) => {
             const isActive = activeMealPlan?.id === plan.id;
-            
+
             return (
               <Card
                 key={plan.id}
@@ -125,7 +181,7 @@ export function MealPlanGenerator() {
                     </div>
                     <p className="text-lg font-semibold">${plan.totalCost.toFixed(2)}</p>
                   </div>
-                  
+
                   <div className="space-y-1">
                     <div className="flex items-center gap-1 text-chart-3">
                       <Leaf className="w-4 h-4" />
@@ -133,7 +189,7 @@ export function MealPlanGenerator() {
                     </div>
                     <p className="text-lg font-semibold">{plan.avgCo2Impact.toFixed(1)}kg</p>
                   </div>
-                  
+
                   <div className="space-y-1">
                     <div className="flex items-center gap-1 text-chart-4">
                       <TrendingDown className="w-4 h-4" />
@@ -141,7 +197,7 @@ export function MealPlanGenerator() {
                     </div>
                     <p className="text-lg font-semibold">{plan.wasteReduction}%</p>
                   </div>
-                  
+
                   <div className="space-y-1">
                     <div className="flex items-center gap-1 text-primary">
                       <Sparkles className="w-4 h-4" />
@@ -167,3 +223,4 @@ export function MealPlanGenerator() {
     </div>
   );
 }
+
